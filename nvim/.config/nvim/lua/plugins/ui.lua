@@ -50,23 +50,6 @@ return {
         end,
     },
 
-    -- statusline
-    {
-        "nvim-lualine/lualine.nvim",
-        event = "VeryLazy",
-        init = function()
-            vim.g.lualine_laststatus = vim.o.laststatus
-            if vim.fn.argc(-1) > 0 then
-                -- set an empty statusline till lualine loads
-                vim.o.statusline = " "
-            else
-                -- hide the statusline on the starter page
-                vim.o.laststatus = 0
-            end
-        end,
-    },
-
-
     -- icons
     {
         "echasnovski/mini.icons",
@@ -89,16 +72,17 @@ return {
     },
 
     -- ui components
-    { "MunifTanjim/nui.nvim", lazy = true },
     {
         "folke/snacks.nvim",
+        priority = 1000,
+        lazy = false,
         opts = {
             indent = { enabled = true },
             input = { enabled = true },
             notifier = { enabled = true },
             scope = { enabled = true },
             scroll = { enabled = true },
-            statuscolumn = { enabled = false }, -- we set this in options.lua
+            statuscolumn = { enabled = false },
             words = { enabled = true },
         },
         -- stylua: ignore

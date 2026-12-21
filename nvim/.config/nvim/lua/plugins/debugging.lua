@@ -1,8 +1,12 @@
 return {
-    { "nvim-neotest/nvim-nio" },
-    { "rcarriga/nvim-dap-ui" },
     {
         "mfussenegger/nvim-dap",
+        dependencies = {
+            {
+                "rcarriga/nvim-dap-ui",
+                dependencies = { "nvim-neotest/nvim-nio" },
+            },
+        },
         config = function()
             local dap = require("dap")
 
@@ -33,32 +37,32 @@ return {
             vim.keymap.set("n", "<F12>", function()
                 dap.step_out()
             end)
-            vim.keymap.set("n", "<Leader>db", function()
+            vim.keymap.set("n", "<leader>db", function()
                 dap.toggle_breakpoint()
             end)
-            vim.keymap.set("n", "<Leader>dB", function()
+            vim.keymap.set("n", "<leader>dB", function()
                 dap.set_breakpoint()
             end)
-            vim.keymap.set("n", "<Leader>lp", function()
+            vim.keymap.set("n", "<leader>lp", function()
                 dap.set_breakpoint(nil, nil, vim.fn.input("Log point message: "))
             end)
-            vim.keymap.set("n", "<Leader>dr", function()
+            vim.keymap.set("n", "<leader>dr", function()
                 dap.repl.open()
             end)
-            vim.keymap.set("n", "<Leader>dl", function()
+            vim.keymap.set("n", "<leader>dl", function()
                 dap.run_last()
             end)
-            vim.keymap.set({ "n", "v" }, "<Leader>dh", function()
+            vim.keymap.set({ "n", "v" }, "<leader>dh", function()
                 require("dap.ui.widgets").hover()
             end)
-            vim.keymap.set({ "n", "v" }, "<Leader>dp", function()
+            vim.keymap.set({ "n", "v" }, "<leader>dp", function()
                 require("dap.ui.widgets").preview()
             end)
-            vim.keymap.set("n", "<Leader>df", function()
+            vim.keymap.set("n", "<leader>df", function()
                 local widgets = require("dap.ui.widgets")
                 widgets.centered_float(widgets.frames)
             end)
-            vim.keymap.set("n", "<Leader>ds", function()
+            vim.keymap.set("n", "<leader>ds", function()
                 local widgets = require("dap.ui.widgets")
                 widgets.centered_float(widgets.scopes)
             end)
@@ -69,7 +73,7 @@ return {
                     name = "launch - netcoredbg",
                     request = "launch",
                     program = function()
-                        return vim.fn.input("Path to dll", vim.fn.getcwd() .. "/bin/Debug/", "file")
+                        return vim.fn.input("Path to dll: ", vim.fn.getcwd() .. "/bin/Debug/", "file")
                     end,
                 },
             }
@@ -77,6 +81,10 @@ return {
     },
     {
         "jay-babu/mason-nvim-dap.nvim",
+        dependencies = {
+            "mason-org/mason.nvim",
+            "mfussenegger/nvim-dap",
+        },
         config = function()
             local masondap = require("mason-nvim-dap")
             masondap.setup({

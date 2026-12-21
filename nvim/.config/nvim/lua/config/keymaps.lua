@@ -5,10 +5,6 @@ vim.keymap.set("n", "<C-k>", "<C-w>k")
 vim.keymap.set("n", "<C-l>", "<C-w>l")
 
 -- buffers
-vim.keymap.set("n", "<S-h>", "<cmd>bprevious<cr>")
-vim.keymap.set("n", "<S-l>", "<cmd>bnext<cr>")
-vim.keymap.set("n", "[b", "<cmd>bprevious<cr>")
-vim.keymap.set("n", "]b", "<cmd>bnext<cr>")
 vim.keymap.set("n", "<leader>bb", "<cmd>e #<cr>")
 vim.keymap.set("n", "<leader>`", "<cmd>e #<cr>")
 vim.keymap.set("n", "<leader>bd", function()

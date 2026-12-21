@@ -5,15 +5,17 @@ return {
     },
     {
         "mason-org/mason-lspconfig.nvim",
-        opts = {},
-        config = function()
-            require("mason-lspconfig").setup({
-                ensure_installed = { "lua_ls" },
-            })
-        end,
+        dependencies = { "mason-org/mason.nvim" },
+        opts = {
+            ensure_installed = { "lua_ls" },
+        },
     },
     {
         "neovim/nvim-lspconfig",
+        dependencies = {
+            "hrsh7th/cmp-nvim-lsp",
+            "mason-org/mason-lspconfig.nvim",
+        },
         config = function()
             local capabilities = require("cmp_nvim_lsp").default_capabilities()
             local omnisharp_root_dir = function(fname)

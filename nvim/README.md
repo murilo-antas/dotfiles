@@ -9,7 +9,7 @@ Personal Neovim configuration stowed to `~/.config/nvim`. See the [root README](
 - **Neovim `>= 0.11`** — required for the native `vim.lsp.config` / `vim.lsp.enable` API used in `lua/plugins/lsp-config.lua`.
 - **Git** — bootstraps `lazy.nvim` and installs plugins.
 - **ripgrep (`rg`)** — required for Telescope `live_grep` (`<leader>fg`).
-- **C compiler (`gcc` or `clang`), `make`, `curl`, `tar`, `unzip`** — required to compile `nvim-treesitter` parsers and download `mason.nvim` packages.
+- **C compiler (`gcc` or `clang`), `make`, `curl`, `tar`, `unzip`, `tree-sitter-cli`** — required to compile `nvim-treesitter` (`main` branch) parsers and download `mason.nvim` packages. (`tree-sitter-cli` can also be installed via `:MasonInstall tree-sitter-cli`.)
 - **[Nerd Font](https://www.nerdfonts.com/)** — required in your terminal for file/UI icons (`mini.icons`, `neo-tree.nvim`, `lualine.nvim`, `bufferline.nvim`).
 
 ### Optional / Recommended Dependencies
@@ -25,7 +25,7 @@ Personal Neovim configuration stowed to `~/.config/nvim`. See the [root README](
 
 ```bash
 # Required (Xcode Command Line Tools provides clang/make: xcode-select --install)
-brew install neovim git ripgrep
+brew install neovim git ripgrep tree-sitter-cli
 
 # Recommended / Optional
 brew install fd imagemagick
@@ -47,7 +47,7 @@ sudo apt install -y imagemagick
 #### Arch Linux (`pacman`)
 
 ```bash
-sudo pacman -S --needed neovim git ripgrep fd base-devel curl unzip tar
+sudo pacman -S --needed neovim git ripgrep fd base-devel curl unzip tar tree-sitter-cli
 
 # Optional (image previews & Nerd Font)
 sudo pacman -S --needed imagemagick ttf-jetbrains-mono-nerd
