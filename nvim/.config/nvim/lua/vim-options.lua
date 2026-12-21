@@ -2,6 +2,11 @@
 vim.g.mapleader = " "
 vim.g.maplocalleader = "\\"
 
+-- Disable unused remote plugin providers (silences vim.provider warnings).
+vim.g.loaded_perl_provider = 0
+vim.g.loaded_ruby_provider = 0
+vim.g.loaded_python3_provider = 0
+
 vim.opt.number = true
 vim.opt.relativenumber = true
 vim.opt.expandtab = true
