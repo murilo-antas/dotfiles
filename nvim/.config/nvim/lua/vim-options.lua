@@ -1,5 +1,46 @@
-vim.cmd("set expandtab")
-vim.cmd("set tabstop=4")
-vim.cmd("set softtabstop=4")
-vim.cmd("set shiftwidth=4")
+-- Leader must be set before lazy.nvim loads plugins so their keymaps are correct.
+vim.g.mapleader = " "
+vim.g.maplocalleader = "\\"
+
+vim.opt.number = true
+vim.opt.relativenumber = true
+vim.opt.expandtab = true
+vim.opt.tabstop = 4
+vim.opt.softtabstop = 4
+vim.opt.shiftwidth = 4
 vim.opt.clipboard = "unnamedplus"
+
+vim.opt.signcolumn = "yes"
+vim.opt.updatetime = 300
+vim.opt.timeoutlen = 400
+vim.opt.ignorecase = true
+vim.opt.smartcase = true
+vim.opt.incsearch = true
+vim.opt.hlsearch = true
+vim.opt.scrolloff = 8
+vim.opt.sidescrolloff = 8
+vim.opt.splitright = true
+vim.opt.splitbelow = true
+vim.opt.breakindent = true
+vim.opt.cursorline = true
+vim.opt.wrap = false
+vim.opt.mouse = "a"
+vim.opt.swapfile = false
+vim.opt.backup = false
+vim.opt.completeopt = { "menu", "menuone", "noinsert" }
+
+local undodir = vim.fn.stdpath("state") .. "/undo"
+vim.opt.undofile = true
+vim.opt.undodir = undodir
+if vim.fn.isdirectory(undodir) == 0 then
+	vim.fn.mkdir(undodir, "p")
+end
+
+vim.diagnostic.config({
+	virtual_text = true,
+	signs = true,
+	underline = true,
+	severity_sort = true,
+	update_in_insert = false,
+	float = { border = "rounded" },
+})
