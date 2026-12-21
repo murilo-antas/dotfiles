@@ -10,6 +10,8 @@ Personal Neovim configuration stowed to `~/.config/nvim`. See the [root README](
 - **Git** — bootstraps `lazy.nvim` and installs plugins.
 - **ripgrep (`rg`)** — required for Telescope `live_grep` (`<leader>fg`).
 - **C compiler (`gcc` or `clang`), `make`, `curl`, `tar`, `unzip`, `tree-sitter-cli`** — required to compile `nvim-treesitter` (`main` branch) parsers and download `mason.nvim` packages. (`tree-sitter-cli` can also be installed via `:MasonInstall tree-sitter-cli`.)
+- **Python 3** — runtime for Python DAP (`debugpy`, via Mason) and tooling.
+- **Rust toolchain (`cargo`/`rustup`)** — provides `rustfmt` for formatting; `rust-analyzer` itself is installed via Mason.
 - **[Nerd Font](https://www.nerdfonts.com/)** — required in your terminal for file/UI icons (`mini.icons`, `neo-tree.nvim`, `lualine.nvim`, `bufferline.nvim`).
 
 ### Optional / Recommended Dependencies
@@ -65,13 +67,38 @@ sudo dnf install -y ImageMagick
 ## Language Tooling (LSP, DAP, Formatters & Linters)
 
 - **Automatically installed via Mason:**
-  - `lua_ls` (via `mason-lspconfig.nvim`)
-  - `coreclr` / `netcoredbg` (via `mason-nvim-dap.nvim`)
-- **Additional tools configured** in `lsp-config.lua` and `none-ls.lua` (install via `:Mason` or your language toolchain for the languages you use):
-  - **Lua:** `stylua`
-  - **C# / .NET:** `.NET SDK`, `omnisharp` (`:Mason`), `csharpier`
-  - **Go:** `go` (`gofmt`), `golangci-lint`
-  - **JavaScript / TypeScript:** `node` / `npm`, `prettier`
+  - LSP servers (via `mason-lspconfig.nvim`): `lua_ls`, `gopls`, `ts_ls`, `rust_analyzer`, `pyright` (plus `omnisharp` — see the workaround below)
+  - DAP adapters (via `mason-nvim-dap.nvim`): `coreclr` / `netcoredbg`, `codelldb`, `debugpy`
+  - Formatters/linters (via `mason-tool-installer.nvim`): `stylua`, `csharpier`, `prettier`, `golangci-lint`, `ruff`
+- **Other tools** (from your language toolchain):
+  - **C# / .NET:** `.NET SDK`
+  - **Go:** `go` (`gofmt` is part of the Go distribution)
+  - **JavaScript / TypeScript:** `node` / `npm`
+  - **Rust:** `cargo` / `rustup` (provides `rustfmt`)
+  - **Python:** `python3`
+- Formatting is handled by `conform.nvim` (format-on-save is enabled) and linting by `nvim-lint` (`golangci-lint`, `ruff`).
+
+### OmniSharp on Apple Silicon (manual install workaround)
+
+Mason's `omnisharp-mono` package is currently broken on macOS: its registry entry downloads `omnisharp-osx.tar.gz`, an asset that no longer exists in OmniSharp v2.0.0 releases (it was renamed to `omnisharp-osx-arm64.tar.gz` / `omnisharp-osx-x64.tar.gz`), so `:MasonInstall omnisharp-mono` fails with a 404. The `.NET SDK` is still required for the server to load projects.
+
+Install it manually into Mason's layout instead:
+
+```bash
+# Apple Silicon (use omnisharp-osx-x64.tar.gz on Intel)
+curl -L -o /tmp/omnisharp-osx-arm64.tar.gz \
+  "https://github.com/OmniSharp/omnisharp-roslyn/releases/download/v2.0.0/omnisharp-osx-arm64.tar.gz"
+
+mkdir -p ~/.local/share/nvim/mason/packages/omnisharp-mono
+tar xzf /tmp/omnisharp-osx-arm64.tar.gz -C ~/.local/share/nvim/mason/packages/omnisharp-mono
+
+ln -sf ../packages/omnisharp-mono/omnisharp ~/.local/share/nvim/mason/bin/omnisharp
+ln -sf ../packages/omnisharp-mono/omnisharp ~/.local/share/nvim/mason/bin/omnisharp-mono
+```
+
+The config accounts for this: `omnisharp` is omitted from `mason-lspconfig`'s `ensure_installed` (so Mason won't fail trying to install it on startup), `automatic_enable = { exclude = { "omnisharp", "omnisharp_mono" } }` prevents duplicate auto-enabled servers, and `lua/plugins/lsp-config.lua` defines a single explicit `vim.lsp.config("omnisharp", …)` + `vim.lsp.enable("omnisharp")`. If Mason's registry is fixed upstream, add `"omnisharp"` back to `ensure_installed` and remove the exclude and explicit enable.
+
+Verify by opening a `.cs` file in a project with a `.csproj` and checking that `omnisharp` appears in `:LspInfo` / `vim.lsp.get_clients()` (initialization can take ~30–60s while the project loads).
 
 ## Installation & First Launch
 
@@ -111,31 +138,117 @@ nvim
 On the first launch:
 
 - `lazy.nvim` automatically clones itself and installs all plugins locked in `lazy-lock.json`.
-- `mason-lspconfig` and `mason-nvim-dap` install `lua_ls` and `coreclr`.
+- `mason-lspconfig`, `mason-nvim-dap`, and `mason-tool-installer` install the LSP servers, DAP adapters, and formatters/linters listed above.
 - `nvim-treesitter` compiles parsers (`:TSUpdate`).
 
 Run `:checkhealth` inside Neovim to confirm all required tools and plugins are healthy.
 
-## Included Plugins & Keymaps Overview
+## Included Plugins
 
 - **Plugin manager:** `lazy.nvim`
 - **Theme & UI:** `catppuccin`, `lualine.nvim`, `bufferline.nvim`, `mini.icons`, `snacks.nvim`, `neo-tree.nvim`
-- **Search & Syntax:** `telescope.nvim`, `telescope-ui-select.nvim`, `nvim-treesitter`
-- **LSP, Completion & Formatting:** `mason.nvim`, `mason-lspconfig.nvim`, `nvim-lspconfig`, `none-ls.nvim`, `nvim-cmp`, `LuaSnip`
-- **Debugging:** `nvim-dap`, `nvim-dap-ui`, `mason-nvim-dap.nvim`
+- **Search & Syntax:** `telescope.nvim`, `telescope-fzf-native.nvim`, `telescope-ui-select.nvim`, `nvim-treesitter`
+- **LSP, Completion & Formatting:** `mason.nvim`, `mason-lspconfig.nvim`, `mason-tool-installer.nvim`, `nvim-lspconfig`, `conform.nvim`, `nvim-lint`, `nvim-cmp`, `LuaSnip`
+- **Debugging:** `nvim-dap`, `nvim-dap-ui`, `nvim-dap-virtual-text`, `mason-nvim-dap.nvim`
+- **QoL:** `which-key.nvim`, `gitsigns.nvim`, `mini.surround`, `mini.ai`
+
+## Keyboard Shortcuts
 
 **Leader key:** `<Space>` · **Local leader:** `\`
 
-| Category | Keymap | Action |
+Press `<Space>` and pause briefly to browse grouped leader mappings via `which-key.nvim`.
+
+### General, Windows & Terminal
+
+| Mode | Keymap | Action |
 | --- | --- | --- |
-| **Windows** | `<C-h/j/k/l>` | Move between splits |
-| **Buffers** | `<S-h>` / `<S-l>`, `[b` / `]b` | Previous / next buffer |
-| **Buffers** | `<leader>bd` / `<leader>bo` | Delete current / other buffers |
-| **File Tree** | `<leader>e` | Toggle Neo-tree |
-| **Telescope** | `<leader>ff` / `<leader>fg` | Find files / live grep |
-| **Telescope** | `<leader>fb` / `<leader>fh` | Buffers / help tags |
-| **LSP & Format** | `<leader>gd` / `<leader>gr` | Go to definition / references |
-| **LSP & Format** | `<leader>ca` / `<leader>gf` | Code action / format buffer |
-| **Debugging** | `<F5>` / `<F10>` / `<F11>` / `<F12>` | Continue / step over / into / out |
-| **Debugging** | `<leader>db` / `<leader>dr` | Toggle breakpoint / open REPL |
-| **Notifications** | `<leader>n` / `<leader>un` | Notification history / dismiss all |
+| `n`, `t` | `<C-h>` / `<C-j>` / `<C-k>` / `<C-l>` | Move to left / below / above / right window |
+| `t` | `<Esc><Esc>` | Exit terminal mode (keeps `<Esc>` working in TUIs) |
+| `n` | `<Esc>` | Clear search highlight |
+| `n` | `<leader>w` | Save file |
+| `n` | `<leader>q` | Quit |
+| `n` | `q` | Close window (in `qf`, `help`, `man`, and `notify` buffers) |
+
+### Buffers (`bufferline.nvim` & `snacks.nvim`)
+
+| Mode | Keymap | Action |
+| --- | --- | --- |
+| `n` | `<S-h>` / `[b` | Previous buffer |
+| `n` | `<S-l>` / `]b` | Next buffer |
+| `n` | `[B` / `]B` | Move buffer left / right |
+| `n` | `<leader>bb` | Switch to alternate buffer |
+| `n` | `<leader>bp` | Toggle pin buffer |
+| `n` | `<leader>bP` | Delete non-pinned buffers |
+| `n` | `<leader>bl` / `<leader>br` | Delete buffers to the left / right |
+| `n` | `<leader>bd` | Delete current buffer |
+| `n` | `<leader>bo` | Delete other buffers |
+| `n` | `<leader>bD` | Delete all buffers |
+
+### File Tree (`neo-tree.nvim`)
+
+| Mode | Keymap | Action |
+| --- | --- | --- |
+| `n` | `<leader>e` | Toggle Neo-tree |
+
+### Search & Git (`telescope.nvim`)
+
+| Mode | Keymap | Action |
+| --- | --- | --- |
+| `n` | `<leader>ff` | Find files |
+| `n` | `<leader>fg` | Live grep |
+| `n` | `<leader>fb` | Buffers |
+| `n` | `<leader>fh` | Help tags |
+| `n` | `<leader>fr` | Recent files |
+| `n` | `<leader>gs` | Git status |
+| `n` | `<leader>gc` | Git commits |
+
+### LSP, Diagnostics & Formatting
+
+LSP and diagnostic mappings are buffer-local and active when an LSP server attaches.
+
+| Mode | Keymap | Action |
+| --- | --- | --- |
+| `n` | `gd` | Go to definition |
+| `n` | `grr` | Go to references |
+| `n` | `K` | Hover documentation |
+| `n` | `<leader>ca` | Code action |
+| `n` | `<leader>rn` | Rename symbol |
+| `n` | `<leader>si` | Signature help |
+| `n` | `[d` / `]d` | Previous / next diagnostic (with float) |
+| `n` | `<leader>gf` | Format buffer (also formats on save via `conform.nvim`) |
+
+### Completion & Snippets (`nvim-cmp` & `LuaSnip`)
+
+| Mode | Keymap | Action |
+| --- | --- | --- |
+| `i` | `<C-Space>` | Trigger completion menu |
+| `i` | `<C-e>` | Abort completion menu |
+| `i` | `<CR>` | Confirm selected completion item |
+| `i` | `<C-b>` / `<C-f>` | Scroll completion docs up / down |
+| `i`, `s` | `<Tab>` | Expand snippet or jump to next placeholder |
+| `i`, `s` | `<S-Tab>` | Jump to previous snippet placeholder |
+
+### Debugging (`nvim-dap`)
+
+| Mode | Keymap | Action |
+| --- | --- | --- |
+| `n` | `<F5>` | Continue / start debugging |
+| `n` | `<F10>` | Step over |
+| `n` | `<F11>` | Step into |
+| `n` | `<F12>` | Step out |
+| `n` | `<leader>db` | Toggle breakpoint |
+| `n` | `<leader>dB` | Set breakpoint |
+| `n` | `<leader>lp` | Set log point |
+| `n` | `<leader>dr` | Open REPL |
+| `n` | `<leader>dl` | Run last debug session |
+| `n`, `v` | `<leader>dh` | Hover value widget |
+| `n`, `v` | `<leader>dp` | Preview value widget |
+| `n` | `<leader>df` | Show stack frames (centered float) |
+| `n` | `<leader>ds` | Show scopes (centered float) |
+
+### Notifications (`snacks.nvim`)
+
+| Mode | Keymap | Action |
+| --- | --- | --- |
+| `n` | `<leader>n` | Notification history |
+| `n` | `<leader>un` | Dismiss all notifications |
