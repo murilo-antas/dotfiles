@@ -16,16 +16,23 @@ return {
 			"lua",
 			"markdown",
 			"markdown_inline",
+			"python",
 			"query",
+			"rust",
+			"toml",
 			"typescript",
 			"vim",
 			"vimdoc",
 			"yaml",
 		}
 
+		local installed = {}
+		for _, lang in ipairs(ts.get_installed()) do
+			installed[lang] = true
+		end
 		local missing = {}
 		for _, lang in ipairs(ensure_installed) do
-			if #vim.api.nvim_get_runtime_file("parser/" .. lang .. ".*", false) == 0 then
+			if not installed[lang] then
 				table.insert(missing, lang)
 			end
 		end
