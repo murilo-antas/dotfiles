@@ -68,7 +68,7 @@ sudo dnf install -y ImageMagick
 
 - **Automatically installed via Mason:**
   - LSP servers (via `mason-lspconfig.nvim`): `lua_ls`, `gopls`, `ts_ls`, `rust_analyzer`, `pyright` (plus `omnisharp` — see the workaround below)
-  - DAP adapters (via `mason-nvim-dap.nvim`): `coreclr` / `netcoredbg`, `codelldb`, `debugpy`
+  - DAP adapters (via `mason-nvim-dap.nvim`): `codelldb`, `debugpy` (plus `coreclr` / `netcoredbg` — see the workaround below)
   - Formatters/linters (via `mason-tool-installer.nvim`): `stylua`, `csharpier`, `prettier`, `golangci-lint`, `ruff`
 - **Other tools** (from your language toolchain):
   - **C# / .NET:** `.NET SDK`
@@ -99,6 +99,14 @@ ln -sf ../packages/omnisharp-mono/omnisharp ~/.local/share/nvim/mason/bin/omnish
 The config accounts for this: `omnisharp` is omitted from `mason-lspconfig`'s `ensure_installed` (so Mason won't fail trying to install it on startup), `automatic_enable = { exclude = { "omnisharp", "omnisharp_mono" } }` prevents duplicate auto-enabled servers, and `lua/plugins/lsp-config.lua` defines a single explicit `vim.lsp.config("omnisharp", …)` + `vim.lsp.enable("omnisharp")`. If Mason's registry is fixed upstream, add `"omnisharp"` back to `ensure_installed` and remove the exclude and explicit enable.
 
 Verify by opening a `.cs` file in a project with a `.csproj` and checking that `omnisharp` appears in `:LspInfo` / `vim.lsp.get_clients()` (initialization can take ~30–60s while the project loads).
+
+### NetCoreDbg on Apple Silicon (plugin-managed workaround)
+
+Mason's `netcoredbg` package is currently broken on macOS: its registry entry maps both `darwin_arm64` and `darwin_x64` to `netcoredbg-osx-amd64.tar.gz`, an asset that does not exist in `Samsung/netcoredbg` v3.2.0-1092 releases (macOS provides `netcoredbg-osx-arm64.zip` instead), so `:MasonInstall netcoredbg` fails with a 404.
+
+On Apple Silicon, `lua/plugins/debugging.lua` uses [`Cliffback/netcoredbg-macOS-arm64.nvim`](https://github.com/Cliffback/netcoredbg-macOS-arm64.nvim) (guarded with `cond = is_mac_arm64`), which bundles a native `arm64` `netcoredbg` binary and configures `dap.adapters.coreclr`, `dap.adapters.netcoredbg`, and `dap.configurations.cs` via `require("netcoredbg-macOS-arm64").setup()`.
+
+`mason-nvim-dap` omits `"coreclr"` from `ensure_installed` and excludes it from `automatic_installation` on macOS so Mason won't fail trying to install it on startup (other platforms still use Mason automatically). If Mason's registry is fixed upstream, remove the `netcoredbg-macOS-arm64.nvim` plugin spec and restore `"coreclr"` / `automatic_installation = true` on macOS.
 
 ## Installation & First Launch
 

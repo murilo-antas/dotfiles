@@ -1,3 +1,6 @@
+local is_mac = vim.fn.has("mac") == 1
+local is_mac_arm64 = is_mac and vim.uv.os_uname().machine == "arm64"
+
 return {
 	{
 		"mfussenegger/nvim-dap",
@@ -96,16 +99,18 @@ return {
 				widgets.centered_float(widgets.scopes)
 			end, { desc = "Debug scopes" })
 
-			dap.configurations.cs = {
-				{
-					type = "coreclr",
-					name = "launch - netcoredbg",
-					request = "launch",
-					program = function()
-						return vim.fn.input("Path to dll: ", vim.fn.getcwd() .. "/bin/Debug/", "file")
-					end,
-				},
-			}
+			if not is_mac_arm64 then
+				dap.configurations.cs = {
+					{
+						type = "coreclr",
+						name = "launch - netcoredbg",
+						request = "launch",
+						program = function()
+							return vim.fn.input("Path to dll: ", vim.fn.getcwd() .. "/bin/Debug/", "file")
+						end,
+					},
+				}
+			end
 
 			dap.configurations.rust = {
 				{
@@ -138,6 +143,14 @@ return {
 		end,
 	},
 	{
+		"Cliffback/netcoredbg-macOS-arm64.nvim",
+		cond = is_mac_arm64,
+		dependencies = { "mfussenegger/nvim-dap" },
+		config = function()
+			require("netcoredbg-macOS-arm64").setup()
+		end,
+	},
+	{
 		"jay-babu/mason-nvim-dap.nvim",
 		dependencies = {
 			"mason-org/mason.nvim",
@@ -146,8 +159,11 @@ return {
 		config = function()
 			local masondap = require("mason-nvim-dap")
 			masondap.setup({
-				ensure_installed = { "coreclr", "codelldb", "debugpy" },
-				automatic_installation = true,
+				-- Mason's registry points macOS to a non-existent
+				-- netcoredbg-osx-amd64.tar.gz asset (404) for v3.2.0-1092.
+				-- On Apple Silicon, Cliffback/netcoredbg-macOS-arm64.nvim supplies it.
+				ensure_installed = is_mac and { "codelldb", "debugpy" } or { "coreclr", "codelldb", "debugpy" },
+				automatic_installation = is_mac and { exclude = { "coreclr" } } or true,
 				handlers = {
 					function(config)
 						masondap.default_setup(config)

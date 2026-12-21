@@ -9,7 +9,6 @@ return {
 			dap = true,
 			dap_ui = true,
 			gitsigns = true,
-			lualine = true,
 			mason = true,
 			mini = true,
 			neo_tree = true,
