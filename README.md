@@ -10,7 +10,6 @@ Each top-level application folder is a GNU Stow package whose internal hierarchy
 .
 ├── README.md
 ├── LICENSE
-├── .luarc.json
 └── nvim/                  # Stow package -> ~/.config/nvim
     ├── README.md          # App-specific docs (ignored by Stow by default)
     └── .config/
