@@ -6,7 +6,7 @@ Personal Neovim configuration stowed to `~/.config/nvim`. See the [root README](
 
 ### Core Dependencies
 
-- **Neovim `>= 0.11`** — required for the native `vim.lsp.config` / `vim.lsp.enable` API used in `lua/plugins/lsp-config.lua`.
+- **Neovim `>= 0.12`** — required for `roslyn.nvim` and the native `vim.lsp.config` / `vim.lsp.enable` API used in `lua/plugins/lsp-config.lua`.
 - **Git** — bootstraps `lazy.nvim` and installs plugins.
 - **ripgrep (`rg`)** — required for Telescope `live_grep` (`<leader>fg`).
 - **C compiler (`gcc` or `clang`), `make`, `curl`, `tar`, `unzip`, `tree-sitter-cli`** — required to compile `nvim-treesitter` (`main` branch) parsers and download `mason.nvim` packages. (`tree-sitter-cli` can also be installed via `:MasonInstall tree-sitter-cli`.)
@@ -55,7 +55,7 @@ sudo apt install -y ghostscript texlive-latex-base # or install tectonic separat
 npm install -g @mermaid-js/mermaid-cli
 ```
 
-> **Neovim version note:** Many Debian/Ubuntu `apt` repositories ship Neovim `< 0.11`. Install Neovim `>= 0.11` from the [official Neovim releases](https://github.com/neovim/neovim/releases), Homebrew, or an up-to-date PPA.
+> **Neovim version note:** Many Debian/Ubuntu `apt` repositories ship Neovim `< 0.12`. Install Neovim `>= 0.12` from the [official Neovim releases](https://github.com/neovim/neovim/releases), Homebrew, or an up-to-date PPA.
 
 #### Arch Linux (`pacman`)
 
@@ -86,38 +86,28 @@ npm install -g @mermaid-js/mermaid-cli
 ## Language Tooling (LSP, DAP, Formatters & Linters)
 
 - **Automatically installed via Mason:**
-  - LSP servers (via `mason-lspconfig.nvim`): `lua_ls`, `gopls`, `ts_ls`, `rust_analyzer`, `pyright` (plus `omnisharp` — see the workaround below)
+  - LSP servers (via `mason-lspconfig.nvim`): `lua_ls`, `gopls`, `ts_ls`, `rust_analyzer`, `pyright` (plus `roslyn` via `roslyn.nvim` — see below)
   - DAP adapters (via `mason-nvim-dap.nvim`): `codelldb`, `debugpy` (plus `coreclr` / `netcoredbg` — see the workaround below)
-  - Formatters/linters (via `mason-tool-installer.nvim`): `stylua`, `csharpier`, `prettier`, `golangci-lint`, `ruff`
+  - Tools via `mason-tool-installer.nvim`: `stylua`, `prettier`, `golangci-lint`, `ruff`, `roslyn`
 - **Other tools** (from your language toolchain):
-  - **C# / .NET:** `.NET SDK`
+  - **C# / .NET:** `.NET SDK` (`.NET 10+` recommended)
   - **Go:** `go` (`gofmt` is part of the Go distribution)
   - **JavaScript / TypeScript:** `node` / `npm`
   - **Rust:** `cargo` / `rustup` (provides `rustfmt`)
   - **Python:** `python3`
 - Formatting is handled by `conform.nvim` (format-on-save is enabled) and linting by `nvim-lint` (`golangci-lint`, `ruff`).
 
-### OmniSharp on Apple Silicon (manual install workaround)
+### C# / Roslyn (`roslyn.nvim`)
 
-Mason's `omnisharp-mono` package is currently broken on macOS: its registry entry downloads `omnisharp-osx.tar.gz`, an asset that no longer exists in OmniSharp v2.0.0 releases (it was renamed to `omnisharp-osx-arm64.tar.gz` / `omnisharp-osx-x64.tar.gz`), so `:MasonInstall omnisharp-mono` fails with a 404. The `.NET SDK` is still required for the server to load projects.
+C# and Razor/CSHTML files use [`seblyng/roslyn.nvim`](https://github.com/seblyng/roslyn.nvim) backed by Microsoft's official Roslyn language server.
 
-Install it manually into Mason's layout instead:
+- `lua/plugins/lsp-config.lua` registers the [`Crashdummyy/mason-registry`](https://github.com/Crashdummyy/mason-registry) alongside the official `mason-org/mason-registry` so Mason can install the up-to-date `roslyn` package (which tracks the VS Code C# extension release and provides the `roslyn-language-server` executable expected by `roslyn.nvim`).
+- `mason-tool-installer.nvim` in `lua/plugins/formatting.lua` installs `roslyn` automatically on startup.
+- `mason-lspconfig.nvim` sets `automatic_enable = { exclude = { "roslyn_ls" } }` so `nvim-lspconfig`'s built-in `roslyn_ls` does not attach alongside `roslyn.nvim`'s `roslyn` client.
+- C# formatting uses Roslyn LSP formatting via `conform.nvim`'s `lsp_format = "fallback"`.
+- The `.NET SDK` (`.NET 10+` recommended) is required to load projects.
 
-```bash
-# Apple Silicon (use omnisharp-osx-x64.tar.gz on Intel)
-curl -L -o /tmp/omnisharp-osx-arm64.tar.gz \
-  "https://github.com/OmniSharp/omnisharp-roslyn/releases/download/v2.0.0/omnisharp-osx-arm64.tar.gz"
-
-mkdir -p ~/.local/share/nvim/mason/packages/omnisharp-mono
-tar xzf /tmp/omnisharp-osx-arm64.tar.gz -C ~/.local/share/nvim/mason/packages/omnisharp-mono
-
-ln -sf ../packages/omnisharp-mono/omnisharp ~/.local/share/nvim/mason/bin/omnisharp
-ln -sf ../packages/omnisharp-mono/omnisharp ~/.local/share/nvim/mason/bin/omnisharp-mono
-```
-
-The config accounts for this: `omnisharp` is omitted from `mason-lspconfig`'s `ensure_installed` (so Mason won't fail trying to install it on startup), `automatic_enable = { exclude = { "omnisharp", "omnisharp_mono" } }` prevents duplicate auto-enabled servers, and `lua/plugins/lsp-config.lua` defines a single explicit `vim.lsp.config("omnisharp", …)` + `vim.lsp.enable("omnisharp")`. If Mason's registry is fixed upstream, add `"omnisharp"` back to `ensure_installed` and remove the exclude and explicit enable.
-
-Verify by opening a `.cs` file in a project with a `.csproj` and checking that `omnisharp` appears in `:LspInfo` / `vim.lsp.get_clients()` (initialization can take ~30–60s while the project loads).
+Verify by opening a `.cs` file in a project with a `.sln` or `.csproj` and checking that `roslyn` appears in `:LspInfo` / `vim.lsp.get_clients()`. In repositories with multiple solutions, use `:Roslyn target` to switch between them.
 
 ### NetCoreDbg on Apple Silicon (plugin-managed workaround)
 
@@ -175,7 +165,7 @@ Run `:checkhealth` inside Neovim to confirm all required tools and plugins are h
 - **Plugin manager:** `lazy.nvim`
 - **Theme & UI:** `catppuccin`, `lualine.nvim`, `bufferline.nvim`, `mini.icons`, `snacks.nvim`, `neo-tree.nvim`
 - **Search & Syntax:** `telescope.nvim`, `telescope-fzf-native.nvim`, `telescope-ui-select.nvim`, `nvim-treesitter`
-- **LSP, Completion & Formatting:** `mason.nvim`, `mason-lspconfig.nvim`, `mason-tool-installer.nvim`, `nvim-lspconfig`, `conform.nvim`, `nvim-lint`, `nvim-cmp`, `LuaSnip`
+- **LSP, Completion & Formatting:** `mason.nvim`, `mason-lspconfig.nvim`, `mason-tool-installer.nvim`, `nvim-lspconfig`, `roslyn.nvim`, `conform.nvim`, `nvim-lint`, `nvim-cmp`, `LuaSnip`
 - **Debugging:** `nvim-dap`, `nvim-dap-ui`, `nvim-dap-virtual-text`, `mason-nvim-dap.nvim`
 - **QoL:** `which-key.nvim`, `gitsigns.nvim`, `mini.surround`, `mini.ai`
 

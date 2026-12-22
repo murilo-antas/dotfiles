@@ -1,18 +1,21 @@
 return {
 	{
 		"mason-org/mason.nvim",
-		opts = {},
+		opts = {
+			registries = {
+				"github:mason-org/mason-registry",
+				"github:Crashdummyy/mason-registry",
+			},
+		},
 	},
 	{
 		"mason-org/mason-lspconfig.nvim",
 		dependencies = { "mason-org/mason.nvim" },
 		opts = {
 			ensure_installed = { "lua_ls", "gopls", "ts_ls", "rust_analyzer", "pyright" },
-			-- automatic_enable defaults to true for Mason-installed servers.
-			-- OmniSharp is omitted from ensure_installed and enabled manually below:
-			-- its Mason download is currently broken on macOS, so it is installed
-			-- manually into Mason's layout (see nvim/README.md).
-			automatic_enable = { exclude = { "omnisharp", "omnisharp_mono" } },
+			-- roslyn.nvim manages the `roslyn` LSP client itself; exclude
+			-- nvim-lspconfig's `roslyn_ls` to prevent duplicate C# servers.
+			automatic_enable = { exclude = { "roslyn_ls" } },
 		},
 	},
 	{
@@ -35,26 +38,25 @@ return {
 				},
 			})
 
-			local omnisharp_root_dir = function(bufnr, on_dir)
-				local fname = vim.api.nvim_buf_get_name(bufnr)
-				local root = vim.fs.root(fname, function(name)
-					return name:match("%.sln$") ~= nil or name:match("%.csproj$") ~= nil
-				end)
-
-				on_dir(root or vim.fs.root(fname, ".git"))
-			end
-
-			vim.lsp.config("omnisharp", {
-				cmd = {
-					"omnisharp",
-					"-z",
-					"--hostPID",
-					tostring(vim.fn.getpid()),
-					"--languageserver",
-				},
-				root_dir = omnisharp_root_dir,
+			vim.lsp.config("gopls", {
+				filetypes = { "go", "gomod", "gowork" },
 			})
-			vim.lsp.enable("omnisharp")
+
+			vim.lsp.config("roslyn", {
+				settings = {
+					["csharp|background_analysis"] = {
+						dotnet_analyzer_diagnostics_scope = "fullSolution",
+						dotnet_compiler_diagnostics_scope = "fullSolution",
+					},
+					["csharp|inlay_hints"] = {
+						csharp_enable_inlay_hints_for_implicit_object_creation = true,
+						csharp_enable_inlay_hints_for_implicit_variable_types = true,
+					},
+					["csharp|code_lens"] = {
+						dotnet_enable_references_code_lens = true,
+					},
+				},
+			})
 
 			vim.lsp.config("rust_analyzer", {
 				settings = {
@@ -96,5 +98,16 @@ return {
 				end,
 			})
 		end,
+	},
+	{
+		"seblyng/roslyn.nvim",
+		ft = { "cs", "razor" },
+		dependencies = {
+			"mason-org/mason.nvim",
+			"neovim/nvim-lspconfig",
+		},
+		---@module 'roslyn.config'
+		---@type RoslynNvimConfig
+		opts = {},
 	},
 }

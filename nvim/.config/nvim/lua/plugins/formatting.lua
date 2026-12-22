@@ -5,7 +5,6 @@ return {
 			require("conform").setup({
 				formatters_by_ft = {
 					lua = { "stylua" },
-					csharp = { "csharpier" },
 					go = { "gofmt" },
 					javascript = { "prettier" },
 					typescript = { "prettier" },
@@ -42,10 +41,10 @@ return {
 		opts = {
 			ensure_installed = {
 				"stylua",
-				"csharpier",
 				"prettier",
 				"golangci-lint",
 				"ruff",
+				"roslyn",
 			},
 			auto_update = false,
 			run_on_start = true,
