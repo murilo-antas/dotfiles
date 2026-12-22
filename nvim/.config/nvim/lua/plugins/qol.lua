@@ -19,4 +19,9 @@ require("gitsigns").setup({
 	},
 })
 
-require("mini.surround").setup({})
+require("mini.surround").setup({
+	mappings = {
+		suffix_last = "",
+		suffix_next = "",
+	},
+})
