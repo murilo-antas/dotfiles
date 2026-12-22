@@ -107,7 +107,7 @@ C# and Razor/CSHTML files use [`seblyng/roslyn.nvim`](https://github.com/seblyng
 - C# formatting uses Roslyn LSP formatting via `conform.nvim`'s `lsp_format = "fallback"`.
 - The `.NET SDK` (`.NET 10+` recommended) is required to load projects.
 
-Verify by opening a `.cs` file in a project with a `.sln` or `.csproj` and checking that `roslyn` appears in `:LspInfo` / `vim.lsp.get_clients()`. In repositories with multiple solutions, use `:Roslyn target` to switch between them.
+Verify by opening a `.cs` file in a project with a `.sln` or `.csproj` and checking that `roslyn` appears in `:checkhealth vim.lsp`, `:checkhealth roslyn`, or `vim.lsp.get_clients()`. In repositories with multiple solutions, use `:Roslyn target` to switch between them.
 
 ### NetCoreDbg on Apple Silicon (plugin-managed workaround)
 
