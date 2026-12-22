@@ -18,6 +18,9 @@ Personal Neovim configuration stowed to `~/.config/nvim`. See the [root README](
 
 - **`fd` (`fd-find` on Debian/Ubuntu)** — faster file search in Telescope.
 - **ImageMagick** (plus a graphics-capable terminal such as Kitty, Ghostty, or WezTerm) — enables `3rd/image.nvim` previews in Neo-tree.
+- **Ghostscript (`gs`)** — optional for `snacks.image`; required to render PDF files.
+- **`tectonic` (or `pdflatex`)** — optional for `snacks.image`; required to render LaTeX math expressions.
+- **`mermaid-cli` (`mmdc`)** — optional for `snacks.image`; required to render Mermaid diagrams (recommended via `npm install -g @mermaid-js/mermaid-cli`).
 
 > **Note:** A system `lua` package is **not** required. Neovim bundles its own LuaJIT runtime, and `lazy.nvim` manages any LuaRocks requirements automatically via `hererocks`.
 
@@ -32,6 +35,10 @@ brew install neovim git ripgrep tree-sitter-cli
 # Recommended / Optional
 brew install fd imagemagick
 brew install --cask font-jetbrains-mono-nerd-font
+
+# Optional (snacks.image PDF / LaTeX / Mermaid rendering)
+brew install ghostscript tectonic
+npm install -g @mermaid-js/mermaid-cli # or: brew install mermaid-cli
 ```
 
 #### Ubuntu / Debian (`apt`)
@@ -42,6 +49,10 @@ sudo apt install -y git ripgrep fd-find build-essential curl unzip tar
 
 # Optional (image previews)
 sudo apt install -y imagemagick
+
+# Optional (snacks.image PDF / LaTeX / Mermaid rendering)
+sudo apt install -y ghostscript texlive-latex-base # or install tectonic separately
+npm install -g @mermaid-js/mermaid-cli
 ```
 
 > **Neovim version note:** Many Debian/Ubuntu `apt` repositories ship Neovim `< 0.11`. Install Neovim `>= 0.11` from the [official Neovim releases](https://github.com/neovim/neovim/releases), Homebrew, or an up-to-date PPA.
@@ -53,6 +64,10 @@ sudo pacman -S --needed neovim git ripgrep fd base-devel curl unzip tar tree-sit
 
 # Optional (image previews & Nerd Font)
 sudo pacman -S --needed imagemagick ttf-jetbrains-mono-nerd
+
+# Optional (snacks.image PDF / LaTeX / Mermaid rendering)
+sudo pacman -S --needed ghostscript tectonic
+npm install -g @mermaid-js/mermaid-cli
 ```
 
 #### Fedora (`dnf`)
@@ -62,6 +77,10 @@ sudo dnf install -y neovim git ripgrep fd-find gcc make curl unzip tar
 
 # Optional (image previews)
 sudo dnf install -y ImageMagick
+
+# Optional (snacks.image PDF / LaTeX / Mermaid rendering)
+sudo dnf install -y ghostscript texlive-latex # or install tectonic separately
+npm install -g @mermaid-js/mermaid-cli
 ```
 
 ## Language Tooling (LSP, DAP, Formatters & Linters)
