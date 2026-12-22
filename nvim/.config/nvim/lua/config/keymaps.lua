@@ -32,7 +32,7 @@ vim.keymap.set("n", "<Esc>", "<cmd>nohlsearch<cr>", { desc = "Clear search highl
 
 -- Quit special filetypes with q
 vim.api.nvim_create_autocmd("FileType", {
-	pattern = { "qf", "help", "man", "notify" },
+	pattern = { "qf", "help", "man", "notify", "nvim-pack" },
 	callback = function()
 		vim.keymap.set("n", "q", "<cmd>q<cr>", { buffer = true, silent = true })
 	end,

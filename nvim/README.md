@@ -6,8 +6,8 @@ Personal Neovim configuration stowed to `~/.config/nvim`. See the [root README](
 
 ### Core Dependencies
 
-- **Neovim `>= 0.12`** — required for `roslyn.nvim` and the native `vim.lsp.config` / `vim.lsp.enable` API used in `lua/plugins/lsp-config.lua`.
-- **Git** — bootstraps `lazy.nvim` and installs plugins.
+- **Neovim `>= 0.12`** (`>= 0.13` recommended for `:packupdate` / `:packdel`) — required for `vim.pack`, `roslyn.nvim`, and the native `vim.lsp.config` / `vim.lsp.enable` API used in `lua/plugins/lsp-config.lua`.
+- **Git** — used by `vim.pack` to install and update plugins.
 - **ripgrep (`rg`)** — required for Telescope `live_grep` (`<leader>fg`).
 - **C compiler (`gcc` or `clang`), `make`, `curl`, `tar`, `unzip`, `tree-sitter-cli`** — required to compile `nvim-treesitter` (`main` branch) parsers and download `mason.nvim` packages. (`tree-sitter-cli` can also be installed via `:MasonInstall tree-sitter-cli`.)
 - **Python 3** — runtime for Python DAP (`debugpy`, via Mason) and tooling.
@@ -17,12 +17,12 @@ Personal Neovim configuration stowed to `~/.config/nvim`. See the [root README](
 ### Optional / Recommended Dependencies
 
 - **`fd` (`fd-find` on Debian/Ubuntu)** — faster file search in Telescope.
-- **ImageMagick** (plus a graphics-capable terminal such as Kitty, Ghostty, or WezTerm) — enables `3rd/image.nvim` previews in Neo-tree.
+- **ImageMagick** (plus a graphics-capable terminal such as Kitty, Ghostty, or WezTerm) — enables `snacks.image` previews.
 - **Ghostscript (`gs`)** — optional for `snacks.image`; required to render PDF files.
 - **`tectonic` (or `pdflatex`)** — optional for `snacks.image`; required to render LaTeX math expressions.
 - **`mermaid-cli` (`mmdc`)** — optional for `snacks.image`; required to render Mermaid diagrams (recommended via `npm install -g @mermaid-js/mermaid-cli`).
 
-> **Note:** A system `lua` package is **not** required. Neovim bundles its own LuaJIT runtime, and `lazy.nvim` manages any LuaRocks requirements automatically via `hererocks`.
+> **Note:** A system `lua` package is **not** required. Neovim bundles its own LuaJIT runtime, and no LuaRocks/`hererocks` setup is needed.
 
 ### Install Examples
 
@@ -113,7 +113,7 @@ Verify by opening a `.cs` file in a project with a `.sln` or `.csproj` and check
 
 Mason's `netcoredbg` package is currently broken on macOS: its registry entry maps both `darwin_arm64` and `darwin_x64` to `netcoredbg-osx-amd64.tar.gz`, an asset that does not exist in `Samsung/netcoredbg` v3.2.0-1092 releases (macOS provides `netcoredbg-osx-arm64.zip` instead), so `:MasonInstall netcoredbg` fails with a 404.
 
-On Apple Silicon, `lua/plugins/debugging.lua` uses [`Cliffback/netcoredbg-macOS-arm64.nvim`](https://github.com/Cliffback/netcoredbg-macOS-arm64.nvim) (guarded with `cond = is_mac_arm64`), which bundles a native `arm64` `netcoredbg` binary and configures `dap.adapters.coreclr`, `dap.adapters.netcoredbg`, and `dap.configurations.cs` via `require("netcoredbg-macOS-arm64").setup()`.
+On Apple Silicon, `lua/config/pack.lua` adds [`Cliffback/netcoredbg-macOS-arm64.nvim`](https://github.com/Cliffback/netcoredbg-macOS-arm64.nvim) (guarded by `is_mac_arm64`), and `lua/plugins/debugging.lua` calls `require("netcoredbg-macOS-arm64").setup()`. This bundles a native `arm64` `netcoredbg` binary and configures `dap.adapters.coreclr`, `dap.adapters.netcoredbg`, and `dap.configurations.cs`.
 
 `mason-nvim-dap` omits `"coreclr"` from `ensure_installed` and excludes it from `automatic_installation` on macOS so Mason won't fail trying to install it on startup (other platforms still use Mason automatically). If Mason's registry is fixed upstream, remove the `netcoredbg-macOS-arm64.nvim` plugin spec and restore `"coreclr"` / `automatic_installation = true` on macOS.
 
@@ -154,15 +154,24 @@ nvim
 
 On the first launch:
 
-- `lazy.nvim` automatically clones itself and installs all plugins locked in `lazy-lock.json`.
+- `vim.pack` prompts once to confirm installing all plugins locked in `nvim-pack-lock.json`.
+- `PackChanged` hooks compile `telescope-fzf-native.nvim` and run `:TSUpdate` for `nvim-treesitter`.
 - `mason-lspconfig`, `mason-nvim-dap`, and `mason-tool-installer` install the LSP servers, DAP adapters, and formatters/linters listed above.
 - `nvim-treesitter` compiles parsers (`:TSUpdate`).
 
-Run `:checkhealth` inside Neovim to confirm all required tools and plugins are healthy.
+Run `:checkhealth` (or `:checkhealth vim.pack`) inside Neovim to confirm all required tools and plugins are healthy.
+
+### Plugin Management (`vim.pack`)
+
+- `:packupdate` — download updates and open the review buffer (`:write` to apply, `q` or `:quit` to cancel).
+- `:packupdate ++offline` — inspect installed plugins without hitting the network.
+- `:packupdate ++lockfile` — sync installed plugin revisions to `nvim-pack-lock.json`.
+- `:packdel ++all` — remove inactive plugins that are no longer declared in `lua/config/pack.lua`.
+- `:checkhealth vim.pack` — check plugin installation health.
 
 ## Included Plugins
 
-- **Plugin manager:** `lazy.nvim`
+- **Plugin manager:** `vim.pack` (built-in)
 - **Theme & UI:** `catppuccin`, `lualine.nvim`, `bufferline.nvim`, `mini.icons`, `snacks.nvim`, `neo-tree.nvim`
 - **Search & Syntax:** `telescope.nvim`, `telescope-fzf-native.nvim`, `telescope-ui-select.nvim`, `nvim-treesitter`
 - **LSP, Completion & Formatting:** `mason.nvim`, `mason-lspconfig.nvim`, `mason-tool-installer.nvim`, `nvim-lspconfig`, `roslyn.nvim`, `conform.nvim`, `nvim-lint`, `nvim-cmp`, `LuaSnip`
@@ -184,7 +193,7 @@ Press `<Space>` and pause briefly to browse grouped leader mappings via `which-k
 | `n` | `<Esc>` | Clear search highlight |
 | `n` | `<leader>w` | Save file |
 | `n` | `<leader>q` | Quit |
-| `n` | `q` | Close window (in `qf`, `help`, `man`, and `notify` buffers) |
+| `n` | `q` | Close window (in `qf`, `help`, `man`, `notify`, and `nvim-pack` buffers) |
 
 ### Buffers (`bufferline.nvim` & `snacks.nvim`)
 

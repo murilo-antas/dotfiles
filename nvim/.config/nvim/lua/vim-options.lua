@@ -1,4 +1,4 @@
--- Leader must be set before lazy.nvim loads plugins so their keymaps are correct.
+-- Leader must be set before vim.pack loads plugins so their keymaps are correct.
 vim.g.mapleader = " "
 vim.g.maplocalleader = "\\"
 
