@@ -30,20 +30,13 @@ vim.api.nvim_create_autocmd("PackChanged", {
 })
 
 local specs = {
-	-- Theme & UI
+	-- Theme & icons
 	{ src = gh("catppuccin/nvim"), name = "catppuccin" },
 	gh("nvim-mini/mini.icons"),
-	gh("folke/snacks.nvim"),
-	gh("akinsho/bufferline.nvim"),
-	gh("nvim-lualine/lualine.nvim"),
 
 	-- Shared libraries
 	gh("nvim-lua/plenary.nvim"),
-	gh("MunifTanjim/nui.nvim"),
 	gh("nvim-neotest/nvim-nio"),
-
-	-- File tree
-	{ src = gh("nvim-neo-tree/neo-tree.nvim"), version = "v3.x" },
 
 	-- Search
 	gh("nvim-telescope/telescope.nvim"),
@@ -53,17 +46,8 @@ local specs = {
 	-- Treesitter
 	{ src = gh("nvim-treesitter/nvim-treesitter"), version = "main" },
 
-	-- Completion & snippets
-	gh("hrsh7th/cmp-nvim-lsp"),
-	gh("hrsh7th/cmp-buffer"),
-	gh("L3MON4D3/LuaSnip"),
-	gh("saadparwaiz1/cmp_luasnip"),
-	gh("rafamadriz/friendly-snippets"),
-	gh("hrsh7th/nvim-cmp"),
-
 	-- LSP & tooling
 	gh("mason-org/mason.nvim"),
-	gh("mason-org/mason-lspconfig.nvim"),
 	gh("neovim/nvim-lspconfig"),
 	gh("seblyng/roslyn.nvim"),
 
@@ -82,7 +66,6 @@ local specs = {
 	gh("folke/which-key.nvim"),
 	gh("lewis6991/gitsigns.nvim"),
 	gh("nvim-mini/mini.surround"),
-	gh("nvim-mini/mini.ai"),
 }
 
 if is_mac_arm64 then
@@ -94,11 +77,8 @@ vim.pack.add(specs)
 -- Configure plugins in explicit dependency order.
 require("plugins.catppuccin")
 require("plugins.ui")
-require("plugins.lualine")
-require("plugins.neo-tree")
 require("plugins.telescope")
 require("plugins.treesitter")
-require("plugins.completions")
 require("plugins.lsp-config")
 require("plugins.formatting")
 require("plugins.debugging")

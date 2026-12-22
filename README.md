@@ -26,7 +26,7 @@ Each top-level application folder is a GNU Stow package whose internal hierarchy
 
 | Package | Description | Target Path |
 | --- | --- | --- |
-| [`nvim`](./nvim/README.md) | Neovim configuration (`vim.pack`, LSP, DAP, Treesitter, Telescope, Neo-tree) | `~/.config/nvim` |
+| [`nvim`](./nvim/README.md) | Neovim configuration (`vim.pack`, native LSP/completion/UI, DAP, Treesitter, Telescope) | `~/.config/nvim` |
 
 See each package's `README.md` for app-specific prerequisites, install steps, and configuration notes.
 

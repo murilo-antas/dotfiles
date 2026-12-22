@@ -5,16 +5,6 @@ require("mason").setup({
 	},
 })
 
-require("mason-lspconfig").setup({
-	ensure_installed = { "lua_ls", "gopls", "ts_ls", "rust_analyzer", "pyright" },
-	-- roslyn.nvim manages the `roslyn` LSP client itself; exclude
-	-- nvim-lspconfig's `roslyn_ls` to prevent duplicate C# servers.
-	automatic_enable = { exclude = { "roslyn_ls" } },
-})
-
-local capabilities = require("cmp_nvim_lsp").default_capabilities()
-vim.lsp.config("*", { capabilities = capabilities })
-
 vim.lsp.config("lua_ls", {
 	settings = {
 		Lua = {
@@ -62,26 +52,53 @@ vim.lsp.config("pyright", {
 	},
 })
 
--- Buffer-local LSP keymaps, only active when a server attaches.
+vim.lsp.enable({
+	"lua_ls",
+	"gopls",
+	"ts_ls",
+	"rust_analyzer",
+	"pyright",
+	"html",
+	"cssls",
+})
+
+local doc_hl_group = vim.api.nvim_create_augroup("LspDocumentHighlight", { clear = true })
+
 vim.api.nvim_create_autocmd("LspAttach", {
 	callback = function(ev)
-		local buf_opts = { buffer = ev.buf }
-		local function map(mode, lhs, rhs, desc)
-			vim.keymap.set(mode, lhs, rhs, vim.tbl_extend("force", buf_opts, { desc = desc }))
+		local client = vim.lsp.get_client_by_id(ev.data.client_id)
+
+		-- Native LSP completion (pairs with 'autocomplete', 'completeopt', and 'pumborder').
+		if client and client:supports_method("textDocument/completion") then
+			vim.lsp.completion.enable(true, client.id, ev.buf, { autotrigger = true })
 		end
 
-		map("n", "gd", vim.lsp.buf.definition, "Go to definition")
-		map("n", "grr", vim.lsp.buf.references, "Go to references")
-		map("n", "K", vim.lsp.buf.hover, "Hover")
-		map("n", "<leader>ca", vim.lsp.buf.code_action, "Code action")
-		map("n", "<leader>rn", vim.lsp.buf.rename, "Rename symbol")
-		map("n", "<leader>si", vim.lsp.buf.signature_help, "Signature help")
-		map("n", "[d", function()
-			vim.diagnostic.jump({ count = -1, float = true })
-		end, "Previous diagnostic")
-		map("n", "]d", function()
-			vim.diagnostic.jump({ count = 1, float = true })
-		end, "Next diagnostic")
+		-- Native LSP document highlights (replaces snacks.words).
+		if client and client:supports_method("textDocument/documentHighlight") then
+			vim.api.nvim_clear_autocmds({ group = doc_hl_group, buf = ev.buf })
+			vim.api.nvim_create_autocmd({ "CursorHold", "CursorHoldI" }, {
+				group = doc_hl_group,
+				buf = ev.buf,
+				callback = vim.lsp.buf.document_highlight,
+			})
+			vim.api.nvim_create_autocmd({ "CursorMoved", "CursorMovedI" }, {
+				group = doc_hl_group,
+				buf = ev.buf,
+				callback = vim.lsp.buf.clear_references,
+			})
+			vim.api.nvim_create_autocmd("LspDetach", {
+				group = doc_hl_group,
+				buf = ev.buf,
+				callback = function(detach_ev)
+					vim.lsp.buf.clear_references()
+					vim.api.nvim_clear_autocmds({ group = doc_hl_group, buf = detach_ev.buf })
+				end,
+			})
+		end
+
+		-- Rely on built-in 0.11+ defaults for K, grr, gra, grn, gri, grt, grx, gO, <C-s>, [d, ]d, [D, ]D.
+		vim.keymap.set("n", "gd", vim.lsp.buf.definition, { buffer = ev.buf, desc = "Go to definition" })
+		vim.keymap.set("i", "<C-Space>", vim.lsp.completion.get, { buffer = ev.buf, desc = "Trigger completion" })
 	end,
 })
 

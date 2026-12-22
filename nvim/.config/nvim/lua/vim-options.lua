@@ -32,7 +32,12 @@ vim.opt.wrap = false
 vim.opt.mouse = "a"
 vim.opt.swapfile = false
 vim.opt.backup = false
-vim.opt.completeopt = { "menu", "menuone", "noinsert" }
+vim.opt.autocomplete = true
+vim.opt.complete = "o,.,w,b,u"
+vim.opt.completeopt = { "menu", "menuone", "noselect", "fuzzy", "popup" }
+vim.opt.pumborder = "rounded"
+vim.opt.winborder = "rounded"
+vim.opt.wildoptions:append("fuzzy")
 
 local undodir = vim.fn.stdpath("state") .. "/undo"
 vim.opt.undofile = true
@@ -47,5 +52,9 @@ vim.diagnostic.config({
 	underline = true,
 	severity_sort = true,
 	update_in_insert = false,
-	float = { border = "rounded" },
+	jump = {
+		on_jump = function(_, bufnr)
+			vim.diagnostic.open_float({ bufnr = bufnr, scope = "cursor", focus = false })
+		end,
+	},
 })

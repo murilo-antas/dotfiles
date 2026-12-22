@@ -5,9 +5,6 @@ require("which-key").setup({
 		{ "<leader>g", group = "Git / Format" },
 		{ "<leader>d", group = "Debug" },
 		{ "<leader>l", group = "Log" },
-		{ "<leader>r", group = "Rename / Refactor" },
-		{ "<leader>s", group = "Signature" },
-		{ "<leader>u", group = "UI" },
 	},
 })
 
@@ -23,4 +20,3 @@ require("gitsigns").setup({
 })
 
 require("mini.surround").setup({})
-require("mini.ai").setup({})

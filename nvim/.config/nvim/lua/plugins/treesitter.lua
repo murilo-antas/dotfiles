@@ -1,6 +1,7 @@
 local ts = require("nvim-treesitter")
 ts.setup({})
 
+-- Non-bundled parsers covering C#, JS/TS, Python, Go, Rust, HTML, CSS, and config formats.
 local ensure_installed = {
 	"bash",
 	"c_sharp",
@@ -9,22 +10,11 @@ local ensure_installed = {
 	"html",
 	"javascript",
 	"json",
-	"latex",
-	"lua",
-	"markdown",
-	"markdown_inline",
 	"python",
-	"query",
 	"rust",
-	"scss",
-	"svelte",
 	"toml",
 	"tsx",
 	"typescript",
-	"typst",
-	"vim",
-	"vimdoc",
-	"vue",
 	"yaml",
 }
 
@@ -42,9 +32,18 @@ if #missing > 0 then
 	pcall(ts.install, missing)
 end
 
+-- Attach treesitter highlighting and indentation for ensured + bundled languages.
+local attach_langs = vim.list_extend(vim.deepcopy(ensure_installed), {
+	"lua",
+	"markdown",
+	"query",
+	"vim",
+	"vimdoc",
+})
+
 local ft_seen = {}
 local filetypes = {}
-for _, lang in ipairs(ensure_installed) do
+for _, lang in ipairs(attach_langs) do
 	for _, ft in ipairs(vim.treesitter.language.get_filetypes(lang)) do
 		if not ft_seen[ft] then
 			ft_seen[ft] = true

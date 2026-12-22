@@ -1,14 +1,11 @@
 require("catppuccin").setup({
 	flavour = "mocha",
 	integrations = {
-		cmp = true,
 		dap = true,
 		dap_ui = true,
 		gitsigns = true,
 		mason = true,
 		mini = true,
-		neo_tree = true,
-		snacks = true,
 		telescope = true,
 		treesitter = true,
 		which_key = true,

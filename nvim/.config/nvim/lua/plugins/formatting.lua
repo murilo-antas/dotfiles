@@ -6,6 +6,8 @@ require("conform").setup({
 		typescript = { "prettier" },
 		javascriptreact = { "prettier" },
 		typescriptreact = { "prettier" },
+		html = { "prettier" },
+		css = { "prettier" },
 		json = { "prettier" },
 		yaml = { "prettier" },
 		markdown = { "prettier" },
@@ -32,11 +34,20 @@ end, { desc = "Format buffer" })
 
 require("mason-tool-installer").setup({
 	ensure_installed = {
+		-- LSP servers
+		"lua-language-server",
+		"gopls",
+		"typescript-language-server",
+		"rust-analyzer",
+		"pyright",
+		"html-lsp",
+		"css-lsp",
+		"roslyn",
+		-- Formatters & linters
 		"stylua",
 		"prettier",
 		"golangci-lint",
 		"ruff",
-		"roslyn",
 	},
 	auto_update = false,
 	run_on_start = true,
